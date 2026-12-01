@@ -25,7 +25,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
-          target: google_apis_playstore
+          target: google_apis
           arch: x86_64
           profile: pixel_6
           disable-animations: true
@@ -34,10 +34,19 @@ jobs:
             echo "=== Emulator ABIs ===" > logcat-api30.txt
             adb shell getprop ro.product.cpu.abilist >> logcat-api30.txt 2>&1 || true
             curl -L -sS -o app.apk https://github.com/SyedBilal1/workout-done/releases/download/v1.0.1-apk/WorkOut-Done-v1.0.0.apk >> logcat-api30.txt 2>&1 || true
-            ls -lh app.apk >> logcat-api30.txt 2>&1 || true
-            adb logcat -c || true
+            unzip -q app.apk "lib/arm64-v8a/*" || true
+            adb root >> logcat-api30.txt 2>&1 || true
+            sleep 2
             echo "=== Installing APK ===" >> logcat-api30.txt
             adb install -r app.apk >> logcat-api30.txt 2>&1 || true
+            APP_PATH=$(adb shell pm path com.workoutdone.app | head -n 1 | sed 's/package://g' | tr -d '\r')
+            APP_DIR=$(dirname "$APP_PATH")
+            echo "App dir: $APP_DIR" >> logcat-api30.txt
+            adb shell "mkdir -p $APP_DIR/lib/arm64" >> logcat-api30.txt 2>&1 || true
+            adb push lib/arm64-v8a/. "$APP_DIR/lib/arm64/" >> logcat-api30.txt 2>&1 || true
+            adb shell "chmod 755 $APP_DIR/lib/arm64/*.so" >> logcat-api30.txt 2>&1 || true
+            adb shell "ls -la $APP_DIR/lib/arm64" >> logcat-api30.txt 2>&1 || true
+            adb logcat -c || true
             echo "=== Launching MainActivity ===" >> logcat-api30.txt
             adb shell am start -W -n com.workoutdone.app/.MainActivity >> logcat-api30.txt 2>&1 || true
             sleep 15
@@ -99,9 +108,11 @@ jobs:
           npx expo prebuild --platform android --no-install --clean
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
           sed -i 's/android.enableMinifyInReleaseBuilds=true/android.enableMinifyInReleaseBuilds=false/g' android/gradle.properties
+          sed -i 's/expo.useLegacyPackaging=false/expo.useLegacyPackaging=true/g' android/gradle.properties
           echo "" >> android/gradle.properties
           echo "android.enableMinifyInReleaseBuilds=false" >> android/gradle.properties
           echo "android.enableShrinkResourcesInReleaseBuilds=false" >> android/gradle.properties
+          echo "expo.useLegacyPackaging=true" >> android/gradle.properties
 
       - name: Build Standalone Release APK (ARM64 + ARMv7 for Android Mobile Devices)
         working-directory: android
