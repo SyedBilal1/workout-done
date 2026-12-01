@@ -91,7 +91,7 @@ export async function getNotificationPermissionState(): Promise<{
 
 export async function requestNotificationPermission(): Promise<boolean> {
   if (Platform.OS === 'web') return false;
-  await ensureNotificationChannels();
+  await ensureNotificationChannels().catch(() => undefined);
   const current = await getNotificationPermissionState();
   if (current.granted) return true;
 
