@@ -61,7 +61,7 @@
           "color": "#10B981",
           "defaultChannel": "workouts",
           "sounds": [
-            "./assets/sounds/timer-complete.wav"
+            "./assets/sounds/timer_complete.wav"
           ],
           "enableRemoteNotifications": false,
           "enableBackgroundRemoteNotifications": false

@@ -30,8 +30,8 @@ const HIIT_PRESETS: HiitPreset[] = [
 
 const REST_PRESETS = [45, 60, 90, 120, 180] as const;
 
-const completeWav = require('../../assets/sounds/timer-complete.wav');
-const tickWav = require('../../assets/sounds/countdown-tick.wav');
+const completeWav = require('../../assets/sounds/timer_complete.wav');
+const tickWav = require('../../assets/sounds/countdown_tick.wav');
 
 export function IntervalTimer({
   defaultRestSec = 90,

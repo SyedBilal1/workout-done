@@ -82,8 +82,8 @@ async function main() {
     tones: [{ freqHz: 880, durationSec: 0.07, volume: 0.4 }],
   });
 
-  await fs.writeFile(path.join(soundsDir, 'timer-complete.wav'), timerComplete);
-  await fs.writeFile(path.join(soundsDir, 'countdown-tick.wav'), countdownTick);
+  await fs.writeFile(path.join(soundsDir, 'timer_complete.wav'), timerComplete);
+  await fs.writeFile(path.join(soundsDir, 'countdown_tick.wav'), countdownTick);
 
   console.log('Generated icons, splash, Play graphics, and WAV sound effects.');
 }

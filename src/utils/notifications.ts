@@ -38,7 +38,7 @@ export async function ensureNotificationChannels(): Promise<void> {
     importance: AndroidImportance.HIGH,
     lightColor: '#10B981',
     vibrationPattern: [0, 220, 120, 220],
-    sound: 'timer-complete.wav',
+    sound: 'timer_complete.wav',
   });
 
   await setNotificationChannelAsync('meals', {
@@ -68,7 +68,7 @@ export async function ensureNotificationChannels(): Promise<void> {
     importance: AndroidImportance.HIGH,
     lightColor: '#EF4444',
     vibrationPattern: [0, 300, 150, 300],
-    sound: 'timer-complete.wav',
+    sound: 'timer_complete.wav',
   });
 }
 
@@ -138,7 +138,7 @@ export async function syncScheduledReminders(reminders: ReminderConfig[]): Promi
       content: {
         title: item.title,
         body: item.body,
-        sound: item.channelId === 'workouts' ? 'timer-complete.wav' : 'default',
+        sound: item.channelId === 'workouts' ? 'timer_complete.wav' : 'default',
         color: '#10B981',
         data: { tab: item.deepLinkTab, reminderId: item.reminderId },
       },
@@ -163,7 +163,7 @@ export async function scheduleBackgroundTimerFinishNotification(
     content: {
       title: 'Timer Complete — Next Set Ready',
       body: label,
-      sound: 'timer-complete.wav',
+      sound: 'timer_complete.wav',
       color: '#EF4444',
       data: { tab: 'Workouts' },
     },
