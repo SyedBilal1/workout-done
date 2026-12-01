@@ -1,3 +1,4 @@
+const path = require('path');
 const { getDefaultConfig } = require('expo/metro-config');
 
 /** @type {import('expo/metro-config').MetroConfig} */
@@ -13,6 +14,20 @@ config.resolver.blockList = [
   /[/\\]\.github[/\\].*/,
   /[/\\]dist-android-check[/\\].*/,
 ];
+
+const originalResolveRequest = config.resolver.resolveRequest;
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (moduleName === 'three') {
+    return {
+      filePath: path.resolve(__dirname, 'node_modules/three/build/three.module.js'),
+      type: 'sourceFile',
+    };
+  }
+  if (originalResolveRequest) {
+    return originalResolveRequest(context, moduleName, platform);
+  }
+  return context.resolveRequest(context, moduleName, platform);
+};
 
 config.server.enhanceMiddleware = (middleware) => {
   return (req, res, next) => {
