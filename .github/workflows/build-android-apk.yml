@@ -21,10 +21,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run APK on Emulator with ARM64 Translation & Upload Logcat
+      - name: Run APK on Emulator with ARM64 Translation & Capture Logcat
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           api-level: 30
           target: google_apis_playstore
@@ -33,23 +31,33 @@ jobs:
           disable-animations: true
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
-            {
-              echo "=== Emulator ABIs ==="
-              adb shell getprop ro.product.cpu.abilist
-              curl -L -sS -o app.apk https://github.com/SyedBilal1/workout-done/releases/download/v1.0.1-apk/WorkOut-Done-v1.0.0.apk
-              ls -lh app.apk
-              adb logcat -c
-              adb install -r app.apk
-              adb shell am start -W -n com.workoutdone.app/.MainActivity || true
-              sleep 15
-              echo "=== Process Status ==="
-              adb shell pidof com.workoutdone.app || echo "CRASHED: com.workoutdone.app is NOT running"
-              echo "=== Top Activity ==="
-              adb shell dumpsys activity top | grep -E "ACTIVITY|mResumed" | head -n 30 || true
-              echo "=== Crash & Error Logcat ==="
-              adb logcat -d AndroidRuntime:V ReactNativeJS:V DEBUG:V System.err:V ActivityTaskManager:I *:E
-            } > logcat-api30.txt 2>&1
-            gh release upload v1.0.1-apk logcat-api30.txt --repo SyedBilal1/workout-done --clobber
+            echo "=== Emulator ABIs ===" > logcat-api30.txt
+            adb shell getprop ro.product.cpu.abilist >> logcat-api30.txt 2>&1 || true
+            curl -L -sS -o app.apk https://github.com/SyedBilal1/workout-done/releases/download/v1.0.1-apk/WorkOut-Done-v1.0.0.apk >> logcat-api30.txt 2>&1 || true
+            ls -lh app.apk >> logcat-api30.txt 2>&1 || true
+            adb logcat -c || true
+            echo "=== Installing APK ===" >> logcat-api30.txt
+            adb install -r app.apk >> logcat-api30.txt 2>&1 || true
+            echo "=== Launching MainActivity ===" >> logcat-api30.txt
+            adb shell am start -W -n com.workoutdone.app/.MainActivity >> logcat-api30.txt 2>&1 || true
+            sleep 15
+            echo "=== Process Status ===" >> logcat-api30.txt
+            adb shell pidof com.workoutdone.app >> logcat-api30.txt 2>&1 || echo "CRASHED: com.workoutdone.app is NOT running" >> logcat-api30.txt
+            adb shell screencap -p /sdcard/screen.png || true
+            adb pull /sdcard/screen.png ./emulator-screen.png || true
+            echo "=== Crash & Error Logcat ===" >> logcat-api30.txt
+            adb logcat -d AndroidRuntime:V ReactNativeJS:V DEBUG:V System.err:V ActivityTaskManager:I Expo:V *:E >> logcat-api30.txt 2>&1 || true
+
+      - name: Upload Emulator Logcat & Screenshot to Release
+        if: always()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.1-apk
+          files: |
+            logcat-api30.txt
+            emulator-screen.png
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   build-apk:
     name: Build Standalone Android APK
