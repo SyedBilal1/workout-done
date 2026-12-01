@@ -58,15 +58,21 @@ export function GlassPanel({
   style?: StyleProp<ViewStyle>;
   padding?: number;
 }): React.JSX.Element {
-  const { theme, blurTargetRef } = useAppTheme();
+  const { theme } = useAppTheme();
   const glass = getGlassConfig(theme);
+
+  if (Platform.OS === 'android') {
+    return (
+      <View style={[styles.glassBase, glass.overlayStyle, { padding }, style]}>
+        {children}
+      </View>
+    );
+  }
 
   return (
     <BlurView
       intensity={glass.intensity}
       tint={glass.tint}
-      blurTarget={Platform.OS === 'android' ? blurTargetRef : undefined}
-      blurMethod={Platform.OS === 'android' ? 'dimezisBlurViewSdk31Plus' : undefined}
       style={[styles.glassBase, glass.overlayStyle, { padding }, style]}
     >
       {children}

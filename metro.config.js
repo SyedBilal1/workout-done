@@ -9,6 +9,11 @@ for (const ext of ['wasm', 'glb', 'gltf', 'png', 'bin']) {
   }
 }
 
+config.resolver.blockList = [
+  /[/\\]\.github[/\\].*/,
+  /[/\\]dist-android-check[/\\].*/,
+];
+
 config.server.enhanceMiddleware = (middleware) => {
   return (req, res, next) => {
     res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');

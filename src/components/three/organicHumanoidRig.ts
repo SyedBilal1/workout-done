@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { Asset } from 'expo-asset';
@@ -319,7 +320,7 @@ let maskAssetWarmStarted = false;
  * while warming the bundled assets/textures/muscle_uv_mask.png in Expo's asset cache.
  */
 export function getMuscleUvMaskTexture(): THREE.DataTexture {
-  if (!maskAssetWarmStarted) {
+  if (!maskAssetWarmStarted && Platform.OS === 'web') {
     maskAssetWarmStarted = true;
     try {
       const asset = Asset.fromModule(muscleUvMaskModule);
@@ -911,6 +912,11 @@ export function createSynchronousRiggedHumanoid(
 const glbArrayBufferCache: Partial<Record<Gender, Promise<ArrayBuffer | null>>> = {};
 
 async function fetchBundledGlbBuffer(gender: Gender): Promise<ArrayBuffer | null> {
+  // On native Android/iOS, createSynchronousRiggedHumanoid already constructs the exact
+  // 6,234-vertex 20-bone SkinnedMesh in memory without triggering RN BlobManager ArrayBuffer XHR errors.
+  if (Platform.OS !== 'web') {
+    return null;
+  }
   if (!glbArrayBufferCache[gender]) {
     glbArrayBufferCache[gender] = (async () => {
       try {

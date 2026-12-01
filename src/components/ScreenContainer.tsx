@@ -9,7 +9,6 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BlurTargetView } from 'expo-blur';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { SPACING, TYPOGRAPHY } from '@/theme/tokens';
 import { NeumorphicButton } from './NeumorphicUI';
@@ -25,7 +24,7 @@ export function ScreenContainer({
   padBottomForTabBar?: boolean;
   contentStyle?: ViewStyle;
 }): React.JSX.Element {
-  const { theme, blurTargetRef } = useAppTheme();
+  const { theme } = useAppTheme();
 
   const inner = scroll ? (
     <ScrollView
@@ -53,7 +52,7 @@ export function ScreenContainer({
   );
 
   return (
-    <BlurTargetView ref={blurTargetRef} style={[styles.flex, { backgroundColor: theme.canvas }]}>
+    <View style={[styles.flex, { backgroundColor: theme.canvas }]}>
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.flex}>
         <KeyboardAvoidingView
           style={styles.flex}
@@ -62,7 +61,7 @@ export function ScreenContainer({
           {inner}
         </KeyboardAvoidingView>
       </SafeAreaView>
-    </BlurTargetView>
+    </View>
   );
 }
 

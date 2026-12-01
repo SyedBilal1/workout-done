@@ -19,14 +19,18 @@ let handlerConfigured = false;
 export function configureForegroundNotificationHandler(): void {
   if (Platform.OS === 'web' || handlerConfigured) return;
   handlerConfigured = true;
-  setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowBanner: true,
-      shouldShowList: true,
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-    }),
-  });
+  try {
+    setNotificationHandler({
+      handleNotification: async () => ({
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: true,
+        shouldSetBadge: false,
+      }),
+    });
+  } catch {
+    // Ignore if notifications native module is not ready during cold start
+  }
 }
 
 export async function ensureNotificationChannels(): Promise<void> {

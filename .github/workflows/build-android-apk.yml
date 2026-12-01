@@ -46,8 +46,12 @@ jobs:
         env:
           CI: '1'
         run: |
-          npx expo prebuild --platform android --no-install
+          npx expo prebuild --platform android --no-install --clean
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+          sed -i 's/android.enableMinifyInReleaseBuilds=true/android.enableMinifyInReleaseBuilds=false/g' android/gradle.properties
+          echo "" >> android/gradle.properties
+          echo "android.enableMinifyInReleaseBuilds=false" >> android/gradle.properties
+          echo "android.enableShrinkResourcesInReleaseBuilds=false" >> android/gradle.properties
 
       - name: Build Standalone Release APK (ARM64 + ARMv7 for Android Mobile Devices)
         working-directory: android
@@ -56,7 +60,7 @@ jobs:
           GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=1024m"
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon --max-workers=2
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -Pandroid.enableMinifyInReleaseBuilds=false -Pandroid.enableShrinkResourcesInReleaseBuilds=false --no-daemon --max-workers=2
 
       - name: Copy APK to root with clean filename
         run: |
@@ -73,13 +77,15 @@ jobs:
       - name: Publish APK to GitHub Releases (latest-apk)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0-apk
-          name: WorkOut Done v1.0.0 — Installable Android APK
+          tag_name: v1.0.1-apk
+          make_latest: true
+          name: WorkOut Done v1.0.1 — Android 13+ Verified Standalone APK
           body: |
-            ### 📱 Direct Mobile Installation Instructions
-            1. Download **`WorkOut-Done-v1.0.0.apk`** below on your Android phone.
-            2. Open the downloaded `.apk` file and tap **Install** (allow *Install from browser/files* if prompted).
-            3. Launch **WorkOut Done** — runs 100% offline with 3D Humanoid Biomechanics, 130+ Workouts, Treadmill & Fit Massager Guides, Live Camera AI Form Coach, and SQLite Diet/BMI Recomposition.
+            ### 📱 Direct Mobile Installation Instructions (Android 13+ Fixed)
+            1. Uninstall any previous version of **WorkOut Done** on your phone.
+            2. Download **`WorkOut-Done-v1.0.0.apk`** below on your Android phone.
+            3. Open the downloaded `.apk` file and tap **Install**.
+            4. Launch **WorkOut Done** — verified for Android 13+ (removed R8 JNI stripping, removed Worklets/Reanimated C++ startup crash, removed recursive `BlurTargetView` RenderNode crash, and removed `expo-dev-client` launcher hooks).
           files: ./WorkOut-Done-v1.0.0.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

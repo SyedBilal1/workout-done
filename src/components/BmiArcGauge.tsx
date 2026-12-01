@@ -1,13 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G, Line, Path, Text as SvgText } from 'react-native-svg';
-import Animated, { useAnimatedProps, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { SEMANTIC_ACCENTS, TYPOGRAPHY } from '@/theme/tokens';
 import { classifyBmi, type BmiZone } from '@/utils/biometrics';
 import { hapticSelection } from '@/utils/feedback';
-
-const AnimatedLine = Animated.createAnimatedComponent(Line);
 
 const MIN_BMI = 14;
 const MAX_BMI = 38;
@@ -58,19 +55,10 @@ export function BmiArcGauge({
   const r = compact ? 86 : 112;
   const strokeW = compact ? 14 : 18;
 
-  const angleShared = useSharedValue(bmiToAngle(bmi));
-  useEffect(() => {
-    angleShared.value = withSpring(bmiToAngle(bmi), { damping: 16, stiffness: 110 });
-  }, [bmi, angleShared]);
-
   const needleLen = r - strokeW * 0.7;
-  const needleProps = useAnimatedProps(() => {
-    const rad = ((angleShared.value - 180) * Math.PI) / 180;
-    return {
-      x2: cx + needleLen * Math.cos(rad),
-      y2: cy + needleLen * Math.sin(rad),
-    };
-  });
+  const needleRad = ((bmiToAngle(bmi) - 180) * Math.PI) / 180;
+  const needleX2 = cx + needleLen * Math.cos(needleRad);
+  const needleY2 = cy + needleLen * Math.sin(needleRad);
 
   const segments: { key: BmiZone; from: number; to: number; color: string; title: string }[] = [
     { key: 'underweight', from: MIN_BMI, to: 18.5, color: SEMANTIC_ACCENTS.cyan, title: 'Under' },
@@ -128,10 +116,11 @@ export function BmiArcGauge({
               </SvgText>
             );
           })}
-          <AnimatedLine
+          <Line
             x1={cx}
             y1={cy}
-            animatedProps={needleProps}
+            x2={needleX2}
+            y2={needleY2}
             stroke={theme.textPrimary}
             strokeWidth={3.5}
             strokeLinecap="round"

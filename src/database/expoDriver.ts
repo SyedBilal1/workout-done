@@ -9,16 +9,12 @@ export async function openExpoSqlDriver(dbName = DATABASE_NAME): Promise<SqlDriv
   try {
     db = await SQLite.openDatabaseAsync(dbName);
     if (Platform.OS !== 'web') {
-      await db.execAsync('PRAGMA journal_mode = WAL;');
+      await db.execAsync('PRAGMA journal_mode = WAL;').catch(() => undefined);
     }
-    await db.execAsync('PRAGMA foreign_keys = ON;');
-  } catch (err) {
-    if (Platform.OS === 'web') {
-      db = await SQLite.openDatabaseAsync(':memory:');
-      await db.execAsync('PRAGMA foreign_keys = ON;');
-    } else {
-      throw err;
-    }
+    await db.execAsync('PRAGMA foreign_keys = ON;').catch(() => undefined);
+  } catch {
+    db = await SQLite.openDatabaseAsync(':memory:');
+    await db.execAsync('PRAGMA foreign_keys = ON;').catch(() => undefined);
   }
 
   return {

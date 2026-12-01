@@ -86,7 +86,7 @@ const TAB_LABELS: Record<string, string> = {
 };
 
 export function GlassTabBar({ state, navigation }: BottomTabBarProps): React.JSX.Element {
-  const { theme, blurTargetRef } = useAppTheme();
+  const { theme } = useAppTheme();
   const insets = useSafeAreaInsets();
   const glass = getGlassConfig(theme);
 
@@ -98,8 +98,7 @@ export function GlassTabBar({ state, navigation }: BottomTabBarProps): React.JSX
       <BlurView
         intensity={glass.intensity}
         tint={glass.tint}
-        blurTarget={Platform.OS === 'android' ? blurTargetRef : undefined}
-        blurMethod={Platform.OS === 'android' ? 'dimezisBlurViewSdk31Plus' : undefined}
+        blurMethod={Platform.OS === 'android' ? 'none' : undefined}
         style={[styles.bar, glass.overlayStyle]}
       >
         {state.routes.map((route, index) => {

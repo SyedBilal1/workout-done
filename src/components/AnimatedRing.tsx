@@ -1,15 +1,8 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import Animated, {
-  useAnimatedProps,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { TYPOGRAPHY } from '@/theme/tokens';
-
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 export function AnimatedRing({
   size = 96,
@@ -32,16 +25,7 @@ export function AnimatedRing({
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
-
-  const anim = useSharedValue(0);
-
-  useEffect(() => {
-    anim.value = withSpring(clamped, { damping: 18, stiffness: 120 });
-  }, [clamped, anim]);
-
-  const animatedProps = useAnimatedProps(() => ({
-    strokeDashoffset: circumference * (1 - anim.value),
-  }));
+  const strokeDashoffset = circumference * (1 - clamped);
 
   return (
     <View style={styles.wrap}>
@@ -55,7 +39,7 @@ export function AnimatedRing({
             strokeWidth={strokeWidth}
             fill="none"
           />
-          <AnimatedCircle
+          <Circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
@@ -63,7 +47,7 @@ export function AnimatedRing({
             strokeWidth={strokeWidth}
             strokeLinecap="round"
             strokeDasharray={`${circumference} ${circumference}`}
-            animatedProps={animatedProps}
+            strokeDashoffset={strokeDashoffset}
             fill="none"
             transform={`rotate(-90 ${size / 2} ${size / 2})`}
           />

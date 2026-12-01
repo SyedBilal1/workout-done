@@ -58,17 +58,21 @@ export function AppNavigator(): React.JSX.Element {
       }
     };
 
-    const last = Notifications.getLastNotificationResponse();
-    if (last) {
-      handleTab(last.notification.request.content.data?.tab);
-      Notifications.clearLastNotificationResponse();
-    }
+    try {
+      const last = Notifications.getLastNotificationResponse();
+      if (last) {
+        handleTab(last.notification.request.content.data?.tab);
+        Notifications.clearLastNotificationResponse();
+      }
 
-    const sub = Notifications.addNotificationResponseReceivedListener((res) => {
-      handleTab(res.notification.request.content.data?.tab);
-      Notifications.clearLastNotificationResponse();
-    });
-    return () => sub.remove();
+      const sub = Notifications.addNotificationResponseReceivedListener((res) => {
+        handleTab(res.notification.request.content.data?.tab);
+        Notifications.clearLastNotificationResponse();
+      });
+      return () => sub.remove();
+    } catch {
+      return undefined;
+    }
   }, [profile, navRef]);
 
   const navTheme = {
