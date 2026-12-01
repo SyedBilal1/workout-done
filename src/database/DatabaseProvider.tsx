@@ -19,6 +19,7 @@ export function DatabaseProvider({
   onReady?: () => void;
 }): React.JSX.Element | null {
   const [driver, setDriver] = useState<SqlDriver | null>(null);
+  const [initError, setInitError] = useState<Error | null>(null);
   const hydrateAll = useAppDataStore((s) => s.hydrateAll);
 
   useEffect(() => {
@@ -26,15 +27,20 @@ export function DatabaseProvider({
     configureForegroundNotificationHandler();
 
     (async () => {
-      const drv = await openExpoSqlDriver();
-      await runMigrations(drv);
-      await hydrateAll(drv);
-      await ensureNotificationChannels().catch(() => undefined);
-      const reminders = useAppDataStore.getState().reminders;
-      await syncScheduledReminders(reminders).catch(() => undefined);
-      if (mounted) {
-        setDriver(drv);
-        onReady?.();
+      try {
+        const drv = await openExpoSqlDriver();
+        await runMigrations(drv);
+        await hydrateAll(drv);
+        if (mounted) setDriver(drv);
+        // Notification setup must never block startup (e.g. Android 13 permission/channel errors).
+        void (async () => {
+          await ensureNotificationChannels();
+          await syncScheduledReminders(useAppDataStore.getState().reminders);
+        })().catch(() => undefined);
+      } catch (err) {
+        if (mounted) setInitError(err instanceof Error ? err : new Error(String(err)));
+      } finally {
+        if (mounted) onReady?.();
       }
     })();
 
@@ -43,6 +49,7 @@ export function DatabaseProvider({
     };
   }, [hydrateAll, onReady]);
 
+  if (initError) throw initError;
   if (!driver) return null;
 
   return <DbContext.Provider value={driver}>{children}</DbContext.Provider>;
