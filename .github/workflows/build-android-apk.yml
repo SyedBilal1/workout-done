@@ -1,0 +1,86 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build Standalone Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Generate 3D Humanoid GLB & UV Mask Assets
+        run: npm run setup:3d-assets
+
+      - name: Run TypeScript, Lint & Unit Tests
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+
+      - name: Expo Prebuild (Generate Native Android Project)
+        env:
+          CI: '1'
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build Standalone Release APK (ARM64 + ARMv7 for Android Mobile Devices)
+        working-directory: android
+        env:
+          ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a,armeabi-v7a
+          GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=1024m"
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon --max-workers=2
+
+      - name: Copy APK to root with clean filename
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk ./WorkOut-Done-v1.0.0.apk
+          ls -lh ./WorkOut-Done-v1.0.0.apk
+
+      - name: Upload Installable Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WorkOut-Done-Android-APK
+          path: ./WorkOut-Done-v1.0.0.apk
+          retention-days: 30
+
+      - name: Publish APK to GitHub Releases (latest-apk)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-apk
+          name: WorkOut Done v1.0.0 — Installable Android APK
+          body: |
+            ### 📱 Direct Mobile Installation Instructions
+            1. Download **`WorkOut-Done-v1.0.0.apk`** below on your Android phone.
+            2. Open the downloaded `.apk` file and tap **Install** (allow *Install from browser/files* if prompted).
+            3. Launch **WorkOut Done** — runs 100% offline with 3D Humanoid Biomechanics, 130+ Workouts, Treadmill & Fit Massager Guides, Live Camera AI Form Coach, and SQLite Diet/BMI Recomposition.
+          files: ./WorkOut-Done-v1.0.0.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

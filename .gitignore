@@ -36,6 +36,13 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# signing & credentials (never commit)
+secrets/
+*.keystore
+*.jks
+credentials.json
+play-service-account*.json
+
 # generated native folders
 /ios
 /android

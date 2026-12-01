@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141B2D"/>
+      <stop offset="100%" stop-color="#0B0F19"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
+  <circle cx="512" cy="512" r="390" fill="#141B2D" stroke="#1E293B" stroke-width="6"/>
+  <path d="M 224 512 A 288 288 0 1 1 780 618" fill="none" stroke="url(#cyan)" stroke-width="36" stroke-linecap="round" opacity="0.35"/>
+  <!-- Dumbbell plates left -->
+  <rect x="210" y="402" width="54" height="220" rx="24" fill="url(#accent)"/>
+  <rect x="278" y="438" width="42" height="148" rx="18" fill="#10B981"/>
+  <!-- Dumbbell plates right -->
+  <rect x="760" y="402" width="54" height="220" rx="24" fill="url(#accent)"/>
+  <rect x="704" y="438" width="42" height="148" rx="18" fill="#10B981"/>
+  <!-- Bar -->
+  <rect x="316" y="492" width="392" height="40" rx="20" fill="#E2E8F0"/>
+  <!-- Checkmark badge -->
+  <circle cx="512" cy="512" r="108" fill="#0B0F19" stroke="#10B981" stroke-width="14"/>
+  <path d="M 462 514 L 498 550 L 568 476" fill="none" stroke="#10B981" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

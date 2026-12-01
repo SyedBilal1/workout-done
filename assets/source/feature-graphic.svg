@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 500" width="1024" height="500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B0F19"/>
+      <stop offset="60%" stop-color="#141B2D"/>
+      <stop offset="100%" stop-color="#0B0F19"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="500" fill="url(#bg)"/>
+  <circle cx="830" cy="250" r="210" fill="#141B2D" stroke="#1E293B" stroke-width="4"/>
+  <path d="M 660 250 A 170 170 0 1 1 980 325" fill="none" stroke="#10B981" stroke-width="22" stroke-linecap="round"/>
+  <rect x="698" y="198" width="28" height="104" rx="12" fill="url(#mint)"/>
+  <rect x="732" y="214" width="22" height="72" rx="9" fill="#10B981"/>
+  <rect x="934" y="198" width="28" height="104" rx="12" fill="url(#mint)"/>
+  <rect x="906" y="214" width="22" height="72" rx="9" fill="#10B981"/>
+  <rect x="752" y="240" width="156" height="20" rx="10" fill="#F8FAFC"/>
+  <circle cx="830" cy="250" r="52" fill="#0B0F19" stroke="#10B981" stroke-width="8"/>
+  <path d="M 806 251 L 823 268 L 857 233" fill="none" stroke="#10B981" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="76" y="205" fill="#F8FAFC" font-family="Arial, Helvetica, sans-serif" font-size="68" font-weight="800">WorkOut Done</text>
+  <text x="76" y="268" fill="#10B981" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="600">Body Recomposition • Anatomy • Smart Diet</text>
+  <text x="76" y="324" fill="#94A3B8" font-family="Arial, Helvetica, sans-serif" font-size="22">Offline-First Workouts, BMI Science &amp; Vitamin Coaching</text>
+</svg>
