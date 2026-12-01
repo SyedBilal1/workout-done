@@ -47,13 +47,7 @@
       ]
     },
     "plugins": [
-      [
-        "expo-sqlite",
-        {
-          "enableFTS": true,
-          "useSQLCipher": false
-        }
-      ],
+      "expo-sqlite",
       [
         "expo-notifications",
         {

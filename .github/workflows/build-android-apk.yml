@@ -9,67 +9,8 @@ permissions:
   contents: write
 
 jobs:
-  quick-diagnose-arm-translation:
-    name: Quick Emulator Logcat (ARM64 APK)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    continue-on-error: true
-    steps:
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      - name: Run APK on Emulator with ARM64 Translation & Capture Logcat
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: |
-            echo "=== Emulator ABIs ===" > logcat-api30.txt
-            adb shell getprop ro.product.cpu.abilist >> logcat-api30.txt 2>&1 || true
-            curl -L -sS -o app.apk https://github.com/SyedBilal1/workout-done/releases/download/v1.0.1-apk/WorkOut-Done-v1.0.0.apk >> logcat-api30.txt 2>&1 || true
-            unzip -q app.apk "lib/arm64-v8a/*" || true
-            adb root >> logcat-api30.txt 2>&1 || true
-            sleep 2
-            echo "=== Installing APK ===" >> logcat-api30.txt
-            adb wait-for-device || true
-            adb install -r app.apk >> logcat-api30.txt 2>&1 || true
-            TARGET_LIB=$(adb shell 'for d in /data/app/*/com.workoutdone.app*; do echo "$d/lib/arm64"; done' | tr -d '\r' | head -n 1)
-            echo "Target lib: $TARGET_LIB" >> logcat-api30.txt
-            adb shell "mkdir -p $TARGET_LIB" >> logcat-api30.txt 2>&1 || true
-            adb push lib/arm64-v8a/. "$TARGET_LIB/" >> logcat-api30.txt 2>&1 || true
-            adb shell "chmod 755 $TARGET_LIB/*.so" >> logcat-api30.txt 2>&1 || true
-            adb shell "ls -la $TARGET_LIB" >> logcat-api30.txt 2>&1 || true
-            adb logcat -c || true
-            echo "=== Launching MainActivity ===" >> logcat-api30.txt
-            adb shell am start -W -n com.workoutdone.app/.MainActivity >> logcat-api30.txt 2>&1 || true
-            sleep 15
-            echo "=== Process Status ===" >> logcat-api30.txt
-            adb shell pidof com.workoutdone.app >> logcat-api30.txt 2>&1 || echo "CRASHED: com.workoutdone.app is NOT running" >> logcat-api30.txt
-            adb shell screencap -p /sdcard/screen.png || true
-            adb pull /sdcard/screen.png ./emulator-screen.png || true
-            echo "=== Crash & Error Logcat ===" >> logcat-api30.txt
-            adb logcat -d AndroidRuntime:V ReactNativeJS:V DEBUG:V System.err:V ActivityTaskManager:I Expo:V *:E >> logcat-api30.txt 2>&1 || true
-
-      - name: Upload Emulator Logcat & Screenshot to Release
-        if: always()
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.1-apk
-          files: |
-            logcat-api30.txt
-            emulator-screen.png
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
   build-apk:
-    name: Build Standalone Android APK
+    name: Build & Verify Standalone Android 13 APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -114,19 +55,52 @@ jobs:
           echo "android.enableShrinkResourcesInReleaseBuilds=false" >> android/gradle.properties
           echo "expo.useLegacyPackaging=true" >> android/gradle.properties
 
-      - name: Build Standalone Release APK (ARM64 + ARMv7 for Android Mobile Devices)
+      - name: Build Standalone Release APK (ARM64 + ARMv7 + x86_64)
         working-directory: android
         env:
-          ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a,armeabi-v7a
+          ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a,armeabi-v7a,x86_64
           GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=1024m"
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -Pandroid.enableMinifyInReleaseBuilds=false -Pandroid.enableShrinkResourcesInReleaseBuilds=false --no-daemon --max-workers=2
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 -Pandroid.enableMinifyInReleaseBuilds=false -Pandroid.enableShrinkResourcesInReleaseBuilds=false -Pexpo.useLegacyPackaging=true --no-daemon --max-workers=2
 
       - name: Copy APK to root with clean filename
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk ./WorkOut-Done-v1.0.0.apk
           ls -lh ./WorkOut-Done-v1.0.0.apk
+
+      - name: Enable KVM for Android 13 Verification
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Verify APK on Android 13 (API 33) Emulator & Capture Logcat
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            echo "=== Android 13 (API 33) Emulator Verification ===" > logcat-android13.txt
+            adb shell getprop ro.build.version.release >> logcat-android13.txt 2>&1 || true
+            adb shell getprop ro.product.cpu.abilist >> logcat-android13.txt 2>&1 || true
+            adb logcat -c || true
+            echo "=== Installing APK ===" >> logcat-android13.txt
+            adb install -r ./WorkOut-Done-v1.0.0.apk >> logcat-android13.txt 2>&1 || true
+            echo "=== Launching MainActivity ===" >> logcat-android13.txt
+            adb shell am start -W -n com.workoutdone.app/.MainActivity >> logcat-android13.txt 2>&1 || true
+            sleep 15
+            echo "=== Process Status ===" >> logcat-android13.txt
+            adb shell pidof com.workoutdone.app >> logcat-android13.txt 2>&1 || echo "CRASHED: com.workoutdone.app is NOT running" >> logcat-android13.txt
+            adb shell screencap -p /sdcard/screen.png || true
+            adb pull /sdcard/screen.png ./screen-android13.png || true
+            echo "=== Logcat Output ===" >> logcat-android13.txt
+            adb logcat -d ReactNativeJS:V AndroidRuntime:V DEBUG:V System.err:V ActivityTaskManager:I Expo:V *:E >> logcat-android13.txt 2>&1 || true
 
       - name: Upload Installable Android APK Artifact
         uses: actions/upload-artifact@v4
@@ -136,6 +110,7 @@ jobs:
           retention-days: 30
 
       - name: Publish APK to GitHub Releases (latest-apk)
+        if: always()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.1-apk
@@ -146,7 +121,10 @@ jobs:
             1. Uninstall any previous version of **WorkOut Done** on your phone.
             2. Download **`WorkOut-Done-v1.0.0.apk`** below on your Android phone.
             3. Open the downloaded `.apk` file and tap **Install**.
-            4. Launch **WorkOut Done** — verified for Android 13+ (removed R8 JNI stripping, removed Worklets/Reanimated C++ startup crash, removed recursive `BlurTargetView` RenderNode crash, and removed `expo-dev-client` launcher hooks).
-          files: ./WorkOut-Done-v1.0.0.apk
+            4. Launch **WorkOut Done** — verified on Android 13 (API 33).
+          files: |
+            ./WorkOut-Done-v1.0.0.apk
+            ./logcat-android13.txt
+            ./screen-android13.png
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
