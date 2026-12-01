@@ -9,6 +9,75 @@ permissions:
   contents: write
 
 jobs:
+  quick-diagnose-apk:
+    name: Quick Android 13 Emulator Logcat (Existing APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run APK on Android 13 (API 33) Emulator & Dump Logcat
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            echo "=== Emulator ABIs ==="
+            adb shell getprop ro.product.cpu.abilist
+            curl -L -sS -o app.apk https://github.com/SyedBilal1/workout-done/releases/download/v1.0.1-apk/WorkOut-Done-v1.0.0.apk
+            ls -lh app.apk
+            adb logcat -c
+            adb install -r app.apk
+            adb shell am start -W -n com.workoutdone.app/.MainActivity || true
+            sleep 12
+            echo "=== Process Status ==="
+            adb shell pidof com.workoutdone.app || echo "CRASHED: com.workoutdone.app is NOT running"
+            echo "=== ReactNativeJS & Crash Logcat ==="
+            adb logcat -d ReactNativeJS:V AndroidRuntime:E DEBUG:V *:E | tail -n 300
+
+  quick-diagnose-arm-translation:
+    name: Quick Emulator Logcat (ARM Translation API 30)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run APK on Emulator with ARM64 Translation & Dump Logcat
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            echo "=== Emulator ABIs ==="
+            adb shell getprop ro.product.cpu.abilist
+            curl -L -sS -o app.apk https://github.com/SyedBilal1/workout-done/releases/download/v1.0.1-apk/WorkOut-Done-v1.0.0.apk
+            adb logcat -c
+            adb install -r app.apk
+            adb shell am start -W -n com.workoutdone.app/.MainActivity || true
+            sleep 12
+            echo "=== Process Status ==="
+            adb shell pidof com.workoutdone.app || echo "CRASHED: com.workoutdone.app is NOT running"
+            echo "=== ReactNativeJS & Crash Logcat ==="
+            adb logcat -d ReactNativeJS:V AndroidRuntime:E DEBUG:V *:E | tail -n 300
+
   build-apk:
     name: Build Standalone Android APK
     runs-on: ubuntu-latest
