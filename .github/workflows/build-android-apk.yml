@@ -38,14 +38,14 @@ jobs:
             adb root >> logcat-api30.txt 2>&1 || true
             sleep 2
             echo "=== Installing APK ===" >> logcat-api30.txt
+            adb wait-for-device || true
             adb install -r app.apk >> logcat-api30.txt 2>&1 || true
-            APP_PATH=$(adb shell pm path com.workoutdone.app | head -n 1 | sed 's/package://g' | tr -d '\r')
-            APP_DIR=$(dirname "$APP_PATH")
-            echo "App dir: $APP_DIR" >> logcat-api30.txt
-            adb shell "mkdir -p $APP_DIR/lib/arm64" >> logcat-api30.txt 2>&1 || true
-            adb push lib/arm64-v8a/. "$APP_DIR/lib/arm64/" >> logcat-api30.txt 2>&1 || true
-            adb shell "chmod 755 $APP_DIR/lib/arm64/*.so" >> logcat-api30.txt 2>&1 || true
-            adb shell "ls -la $APP_DIR/lib/arm64" >> logcat-api30.txt 2>&1 || true
+            TARGET_LIB=$(adb shell 'for d in /data/app/*/com.workoutdone.app*; do echo "$d/lib/arm64"; done' | tr -d '\r' | head -n 1)
+            echo "Target lib: $TARGET_LIB" >> logcat-api30.txt
+            adb shell "mkdir -p $TARGET_LIB" >> logcat-api30.txt 2>&1 || true
+            adb push lib/arm64-v8a/. "$TARGET_LIB/" >> logcat-api30.txt 2>&1 || true
+            adb shell "chmod 755 $TARGET_LIB/*.so" >> logcat-api30.txt 2>&1 || true
+            adb shell "ls -la $TARGET_LIB" >> logcat-api30.txt 2>&1 || true
             adb logcat -c || true
             echo "=== Launching MainActivity ===" >> logcat-api30.txt
             adb shell am start -W -n com.workoutdone.app/.MainActivity >> logcat-api30.txt 2>&1 || true
