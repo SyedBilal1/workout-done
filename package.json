@@ -64,6 +64,7 @@
     "generate:assets": "node scripts/generate-assets.mjs",
     "build:apk": "npx eas-cli@latest build --platform android --profile preview",
     "build:apk:local": "npx expo prebuild --platform android && cd android && ./gradlew assembleRelease",
+    "download:apk": "powershell -ExecutionPolicy Bypass -File scripts/download-latest-apk.ps1",
     "build:aab": "npx eas-cli@latest build --platform android --profile production",
     "build:dev": "npx eas-cli@latest build --platform android --profile development",
     "submit:android": "npx eas-cli@latest submit --platform android --profile production"
